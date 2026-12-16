@@ -44,6 +44,8 @@ public class WorldGuardExtraFlagsPlugin extends JavaPlugin
 	@Getter private SessionManager sessionManager;
 
 	@Getter private ProtocolLibHelper protocolLibHelper;
+
+	private ViewerListener viewerListener;
 	
 	public WorldGuardExtraFlagsPlugin()
 	{
@@ -137,6 +139,10 @@ public class WorldGuardExtraFlagsPlugin extends JavaPlugin
 		this.getServer().getPluginManager().registerEvents(new WorldListener(this, this.regionContainer), this);
 		this.getServer().getPluginManager().registerEvents(new EntityListener(this.worldGuardPlugin, this.regionContainer, this.sessionManager), this);
 
+		this.viewerListener = new ViewerListener(this.worldGuardPlugin, this.regionContainer, this.sessionManager);
+		this.getServer().getPluginManager().registerEvents(this.viewerListener, this);
+		this.getServer().getScheduler().runTaskTimer(this, () -> this.getServer().getOnlinePlayers().forEach(this.viewerListener::update), 20L, 20L);
+
 		this.worldEditPlugin.getWorldEdit().getEventBus().register(new WorldEditListener(this.worldGuardPlugin, this.regionContainer, this.sessionManager));
 		
 		if (this.protocolLibHelper != null)
@@ -161,6 +167,16 @@ public class WorldGuardExtraFlagsPlugin extends JavaPlugin
 		}
 		
 		this.setupMetrics();
+	}
+
+	@Override
+	public void onDisable()
+	{
+		// On shutdown plugins are disabled before the players are saved and kicked
+		if (this.viewerListener != null)
+		{
+			this.getServer().getOnlinePlayers().forEach(this.viewerListener::release);
+		}
 	}
 
 	public void doUnloadChunkFlagCheck(org.bukkit.World world)

@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>net.goldtreeservers</groupId>
 		<artifactId>worldguardextraflags</artifactId>
-        <version>4.2.7-SNAPSHOT</version>
+        <version>4.2.8-SNAPSHOT</version>
 	</parent>
 
 	<groupId>net.goldtreeservers.worldguardextraflags</groupId>
@@ -50,8 +50,8 @@
 
 	<repositories>
 		<repository>
-			<id>spigot-repo</id>
-			<url>https://hub.spigotmc.org/nexus/content/repositories/snapshots/</url>
+			<id>papermc</id>
+			<url>https://repo.papermc.io/repository/maven-public/</url>
 		</repository>
 		<repository>
 			<id>sk89q-repo</id>
@@ -76,9 +76,9 @@
 		</dependency>
 
 		<dependency>
-			<groupId>org.spigotmc</groupId>
-			<artifactId>spigot-api</artifactId>
-			<version>1.20.6-R0.1-SNAPSHOT</version>
+			<groupId>io.papermc.paper</groupId>
+			<artifactId>paper-api</artifactId>
+			<version>1.21.11-R0.1-SNAPSHOT</version>
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
@@ -104,6 +104,12 @@
 			<artifactId>worldguard-bukkit</artifactId>
 			<version>7.0.6</version>
 			<scope>provided</scope>
+			<exclusions>
+				<exclusion> <!-- old spigot-api would shadow paper-api -->
+					<groupId>org.spigotmc</groupId>
+					<artifactId>spigot-api</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
         <dependency>
             <groupId>net.dmulloy2</groupId>
