@@ -111,7 +111,7 @@ public class EntityListener implements Listener
 	}
 
 	// WorldGuard never applies region flags to NPCs (villager trading) and hostile mobs.
-	// An explicit "interact: deny" covers them too; without that flag nothing changes.
+	// For viewers (see ViewerListener) "interact: deny" covers them too; for others nothing changes.
 	@EventHandler(ignoreCancelled = true)
 	public void onPlayerInteractEntityEvent(PlayerInteractEntityEvent event)
 	{
@@ -142,7 +142,7 @@ public class EntityListener implements Listener
 		}
 
 		ApplicableRegionSet regions = this.regionContainer.createQuery().getApplicableRegions(BukkitAdapter.adapt(target.getLocation()));
-		if (regions.queryState(localPlayer, com.sk89q.worldguard.protection.flags.Flags.INTERACT) != State.DENY)
+		if (!ViewerListener.isViewerRegion(regions, localPlayer))
 		{
 			return;
 		}

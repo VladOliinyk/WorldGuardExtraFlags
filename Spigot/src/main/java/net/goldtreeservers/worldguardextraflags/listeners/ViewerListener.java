@@ -5,6 +5,7 @@ import com.destroystokyo.paper.event.entity.PlayerNaturallySpawnCreaturesEvent;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldguard.LocalPlayer;
 import com.sk89q.worldguard.bukkit.WorldGuardPlugin;
+import com.sk89q.worldguard.protection.ApplicableRegionSet;
 import com.sk89q.worldguard.protection.flags.Flags;
 import com.sk89q.worldguard.protection.flags.StateFlag.State;
 import com.sk89q.worldguard.protection.regions.RegionContainer;
@@ -31,8 +32,9 @@ import org.bukkit.scoreboard.Team;
 import java.util.Collection;
 
 /**
- * A player with an explicit "interact: deny" where he stands is a viewer: he runs around
- * in survival, but mobs and the world do not react to him. Without that flag nothing changes.
+ * A player with both "interact: deny" and "invincible: allow" where he stands is a viewer: he runs
+ * around in survival, but mobs and the world do not react to him. "interact: deny" alone is not
+ * enough: protected regions set it for everyone, and their members must still fight mobs.
  */
 @RequiredArgsConstructor
 public class ViewerListener implements Listener
@@ -48,7 +50,7 @@ public class ViewerListener implements Listener
 	public void update(Player player)
 	{
 		boolean marked = ViewerListener.isViewer(player);
-		if (!this.isDeniedInteract(player))
+		if (!this.isViewerRegion(player))
 		{
 			this.release(player);
 		}
@@ -101,11 +103,17 @@ public class ViewerListener implements Listener
 		}
 	}
 
-	private boolean isDeniedInteract(Player player)
+	private boolean isViewerRegion(Player player)
 	{
 		LocalPlayer localPlayer = this.worldGuardPlugin.wrapPlayer(player);
 		return !this.sessionManager.hasBypass(localPlayer, localPlayer.getWorld())
-				&& this.regionContainer.createQuery().queryState(BukkitAdapter.adapt(player.getLocation()), localPlayer, Flags.INTERACT) == State.DENY;
+				&& ViewerListener.isViewerRegion(this.regionContainer.createQuery().getApplicableRegions(BukkitAdapter.adapt(player.getLocation())), localPlayer);
+	}
+
+	static boolean isViewerRegion(ApplicableRegionSet regions, LocalPlayer localPlayer)
+	{
+		return regions.queryState(localPlayer, Flags.INTERACT) == State.DENY
+				&& regions.queryState(localPlayer, Flags.INVINCIBILITY) == State.ALLOW;
 	}
 
 	private static boolean isViewer(Entity entity)
